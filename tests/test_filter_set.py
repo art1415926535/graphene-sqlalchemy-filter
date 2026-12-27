@@ -37,6 +37,22 @@ def test_default_filter_field_types():
             del filter_fields[field]
 
 
+def test_default_filters_skip_relationships():
+    class GroupFilter(FilterSet):
+        class Meta:
+            model = models.Group
+            fields = {
+                "parent_group_id": ["eq"],
+                "parent_group": [...],
+                "sub_groups": [...],
+            }
+
+    fields = GroupFilter._meta.fields
+    assert "parent_group_id" in fields
+    assert "parent_group" not in fields
+    assert "sub_groups" not in fields
+
+
 def test_conjunction_filter_field_types():
     filter_fields = deepcopy(UserFilter._meta.fields)
 

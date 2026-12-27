@@ -11,7 +11,7 @@ from sqlalchemy import Column, and_, cast, inspection, not_, or_, types
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.exc import SAWarning
 from sqlalchemy.ext.hybrid import hybrid_property
-from sqlalchemy.orm import aliased
+from sqlalchemy.orm import RelationshipProperty, aliased
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 from sqlalchemy.orm.query import Query
 from sqlalchemy.sql import sqltypes
@@ -640,7 +640,9 @@ class FilterSet(graphene.InputObjectType):
             elif isinstance(descr, InstrumentedAttribute):
                 attr = descr.property
                 name = attr.key
-                if name not in only_fields:
+                if name not in only_fields or isinstance(
+                    attr, RelationshipProperty
+                ):
                     continue
 
                 column = attr.columns[0]
